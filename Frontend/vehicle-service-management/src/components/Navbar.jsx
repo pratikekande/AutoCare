@@ -7,7 +7,7 @@ function Navbar() {
   return (
     <nav className="navbar">
       <div className="navbar-brand">
-        🚗 Vehicle Service Tracker
+        🚗 Vehicle Service Management
       </div>
       <div className="navbar-links">
         <Link to="/" className={location.pathname === '/' ? 'active' : ''}>Dashboard</Link>

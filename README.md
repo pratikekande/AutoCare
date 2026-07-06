@@ -1,4 +1,4 @@
-# 🚗 Vehicle Service Tracker
+# 🚗 Vehicle Service Management
 
 A full-stack vehicle maintenance management application built with Spring Boot and React.
 Track vehicles, service records, costs and upcoming services with a clean dashboard.
