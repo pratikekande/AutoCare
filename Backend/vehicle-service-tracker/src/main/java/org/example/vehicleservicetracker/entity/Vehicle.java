@@ -4,7 +4,8 @@ import jakarta.persistence.*;
 import java.util.List;
 
 @Entity
-@Table(name = "vehicles")
+@Table(name = "vehicles",
+        uniqueConstraints = @UniqueConstraint(name = "uk_vehicle_number", columnNames = "vehicle_number"))
 public class Vehicle {
 
     @Id
@@ -17,6 +18,10 @@ public class Vehicle {
     private String model;
     private String fuelType;
     private Integer purchaseYear;
+    private String ownerPhone;
+
+    public String getOwnerPhone() { return ownerPhone; }
+    public void setOwnerPhone(String ownerPhone) { this.ownerPhone = ownerPhone; }
 
     @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ServiceRecord> serviceRecords;

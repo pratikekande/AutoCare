@@ -1,7 +1,6 @@
 package org.example.vehicleservicetracker.service;
 
-import org.example.vehicleservicetracker.dto.DashboardDTO;
-import org.example.vehicleservicetracker.dto.ServiceRecordDTO;
+import org.example.vehicleservicetracker.dto.*;
 import org.example.vehicleservicetracker.entity.ServiceRecord;
 import org.example.vehicleservicetracker.entity.Vehicle;
 import org.example.vehicleservicetracker.exception.ResourceNotFoundException;
@@ -11,7 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.List;
+import java.time.YearMonth;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -23,13 +23,26 @@ public class ServiceRecordService {
     @Autowired
     private VehicleRepository vehicleRepository;
 
+    @Autowired
+    private VehicleService vehicleService;
+
+    private void validateDates(ServiceRecordDTO dto) {
+        LocalDate today = LocalDate.now();
+        if (dto.getServiceDate() != null && dto.getServiceDate().isAfter(today)) {
+            throw new IllegalArgumentException("Service date cannot be in the future");
+        }
+        if (dto.getServiceDate() != null && dto.getNextServiceDate() != null
+                && !dto.getNextServiceDate().isAfter(dto.getServiceDate())) {
+            throw new IllegalArgumentException("Next service date must be after the service date");
+        }
+    }
+
     // Add Service Record
     public ServiceRecordDTO addServiceRecord(ServiceRecordDTO dto) {
         Vehicle vehicle = vehicleRepository.findById(dto.getVehicleId())
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicle not found with id: " + dto.getVehicleId()));
 
-        ServiceRecord record = mapToEntity(dto, vehicle);
-        ServiceRecord saved = serviceRecordRepository.save(record);
+        ServiceRecord saved = serviceRecordRepository.save(mapToEntity(dto, vehicle));
         return mapToDTO(saved);
     }
 
@@ -57,6 +70,10 @@ public class ServiceRecordService {
         ServiceRecord record = serviceRecordRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Service record not found with id: " + id));
 
+        Vehicle vehicle = vehicleRepository.findById(dto.getVehicleId())
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicle not found with id: " + dto.getVehicleId()));
+        record.setVehicle(vehicle);
+
         record.setServiceDate(dto.getServiceDate());
         record.setServiceType(dto.getServiceType());
         record.setServiceCenter(dto.getServiceCenter());
@@ -65,8 +82,7 @@ public class ServiceRecordService {
         record.setNextServiceDate(dto.getNextServiceDate());
         record.setRemarks(dto.getRemarks());
 
-        ServiceRecord updated = serviceRecordRepository.save(record);
-        return mapToDTO(updated);
+        return mapToDTO(serviceRecordRepository.save(record));
     }
 
     // Delete Service Record
@@ -76,9 +92,25 @@ public class ServiceRecordService {
         serviceRecordRepository.delete(record);
     }
 
+    // Vehicle detail page: vehicle + full history (newest first) + totals
+    public VehicleDetailDTO getVehicleDetails(Long vehicleId) {
+        VehicleDTO vehicle = vehicleService.getVehicleById(vehicleId); // 404 if missing
+
+        List<ServiceRecordDTO> services = serviceRecordRepository
+                .findByVehicleIdOrderByServiceDateDescIdDesc(vehicleId)
+                .stream().map(this::mapToDTO).toList();
+
+        double totalSpent = services.stream()
+                .mapToDouble(s -> s.getCost() == null ? 0.0 : s.getCost())
+                .sum();
+
+        return new VehicleDetailDTO(vehicle, services, services.size(), totalSpent);
+    }
+
     // Dashboard
     public DashboardDTO getDashboard() {
         DashboardDTO dashboard = new DashboardDTO();
+        LocalDate today = LocalDate.now();
 
         dashboard.setTotalVehicles(vehicleRepository.count());
         dashboard.setTotalServices(serviceRecordRepository.count());
@@ -86,12 +118,57 @@ public class ServiceRecordService {
         Double totalCost = serviceRecordRepository.getTotalServiceCost();
         dashboard.setTotalServiceCost(totalCost != null ? totalCost : 0.0);
 
-        LocalDate today = LocalDate.now();
+        // Upcoming (next 30 days): only each vehicle's LATEST record counts,
+        // so an old record's stale "next date" no longer shows up.
         LocalDate thirtyDaysLater = today.plusDays(30);
-        List<ServiceRecordDTO> upcoming = serviceRecordRepository
-                .findByNextServiceDateBetween(today, thirtyDaysLater)
-                .stream().map(this::mapToDTO).collect(Collectors.toList());
-        dashboard.setUpcomingServices(upcoming);
+        dashboard.setUpcomingServices(
+                serviceRecordRepository.latestByVehicleId().values().stream()
+                        .filter(r -> r.getNextServiceDate() != null
+                                && !r.getNextServiceDate().isBefore(today)
+                                && !r.getNextServiceDate().isAfter(thirtyDaysLater))
+                        .sorted(Comparator.comparing(ServiceRecord::getNextServiceDate))
+                        .map(this::mapToDTO)
+                        .toList());
+
+        // Vehicles needing attention (overdue + due soon), most urgent first
+        List<VehicleDTO> vehicles = vehicleService.getAllVehicles();
+        dashboard.setOverdueVehicles(vehicles.stream()
+                .filter(v -> v.getServiceStatus() == ServiceStatus.OVERDUE).count());
+        dashboard.setDueSoonVehicles(vehicles.stream()
+                .filter(v -> v.getServiceStatus() == ServiceStatus.DUE_SOON).count());
+        dashboard.setAttentionVehicles(vehicles.stream()
+                .filter(v -> v.getServiceStatus() == ServiceStatus.OVERDUE
+                        || v.getServiceStatus() == ServiceStatus.DUE_SOON)
+                .sorted(Comparator.comparing(VehicleDTO::getDaysUntilDue))
+                .limit(10)
+                .toList());
+
+        // 5 most recent services
+        dashboard.setRecentServices(
+                serviceRecordRepository.findTop5ByOrderByServiceDateDescIdDesc()
+                        .stream().map(this::mapToDTO).toList());
+
+        // Revenue for the last 6 months (months with no services show 0)
+        YearMonth current = YearMonth.now();
+        Map<YearMonth, Double> totals = new HashMap<>();
+        for (ServiceRecord r : serviceRecordRepository
+                .findByServiceDateGreaterThanEqual(current.minusMonths(5).atDay(1))) {
+            if (r.getServiceDate() == null) continue;
+            totals.merge(YearMonth.from(r.getServiceDate()),
+                    r.getCost() == null ? 0.0 : r.getCost(), Double::sum);
+        }
+        List<MonthlyRevenueDTO> monthly = new ArrayList<>();
+        for (int i = 5; i >= 0; i--) {
+            YearMonth ym = current.minusMonths(i);
+            monthly.add(new MonthlyRevenueDTO(ym.toString(), totals.getOrDefault(ym, 0.0)));
+        }
+        dashboard.setMonthlyRevenue(monthly);
+
+        // Service count per type
+        dashboard.setServiceTypeBreakdown(
+                serviceRecordRepository.countByServiceType().stream()
+                        .map(row -> new ServiceTypeCountDTO((String) row[0], (Long) row[1]))
+                        .toList());
 
         return dashboard;
     }
