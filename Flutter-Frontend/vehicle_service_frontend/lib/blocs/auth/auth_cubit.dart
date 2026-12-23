@@ -35,11 +35,11 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       final result = await _api.login(username.trim(), password);
 
-      // Admin phase: only admins can use the app for now.
+      // Only admins can use the app.
       if (!result.user.isAdmin) {
         emit(const AuthState(
           status: AuthStatus.unauthenticated,
-          error: 'Customer login is not available yet.',
+          error: 'Only admins can sign in.',
         ));
         return;
       }

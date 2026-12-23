@@ -1,6 +1,7 @@
 package org.example.vehicleservicetracker.controller;
 
 import org.example.vehicleservicetracker.dto.DashboardDTO;
+import org.example.vehicleservicetracker.dto.PageResponse;
 import org.example.vehicleservicetracker.dto.ServiceRecordDTO;
 import org.example.vehicleservicetracker.service.ServiceRecordService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/services")
-@CrossOrigin(origins = "*")
 public class ServiceRecordController {
 
     @Autowired
@@ -51,5 +51,14 @@ public class ServiceRecordController {
     @GetMapping("/dashboard")
     public ResponseEntity<DashboardDTO> getDashboard() {
         return ResponseEntity.ok(serviceRecordService.getDashboard());
+    }
+
+    @GetMapping("/page")
+    public PageResponse<ServiceRecordDTO> getPage(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "serviceDate") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
+        return serviceRecordService.getPage(page, size, sortBy, direction);
     }
 }

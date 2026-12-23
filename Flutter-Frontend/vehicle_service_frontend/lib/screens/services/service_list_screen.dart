@@ -10,6 +10,7 @@ import '../../widgets/app_data_table.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/page_body.dart';
 import '../../widgets/page_header.dart';
+import '../../widgets/pagination_bar.dart';
 import '../../widgets/status_views.dart';
 
 class ServiceListScreen extends StatelessWidget {
@@ -55,7 +56,25 @@ class ServiceListScreen extends StatelessWidget {
                     onRetry: context.read<ServiceListCubit>().load,
                   );
                 case LoadStatus.success:
-                  return AppDataTable(
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      PaginationBar(
+                        page: state.page,
+                        totalPages: state.totalPages,
+                        totalElements: state.totalElements,
+                        sortBy: state.sortBy,
+                        ascending: state.ascending,
+                        sortOptions: const {
+                          'serviceDate': 'Service date',
+                          'nextServiceDate': 'Next service',
+                          'cost': 'Cost',
+                          'odometerReading': 'Odometer',
+                        },
+                        onChanged: context.read<ServiceListCubit>().changeView,
+                      ),
+                      const SizedBox(height: 12),
+                      AppDataTable(
                     emptyMessage: 'No service records found.',
                     columns: const [
                       'Vehicle Number',
@@ -82,6 +101,8 @@ class ServiceListScreen extends StatelessWidget {
                             onDelete: () => _confirmDelete(context, s.id!),
                           ),
                         ],
+                    ],
+                  ),
                     ],
                   );
               }

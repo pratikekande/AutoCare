@@ -24,7 +24,7 @@ public class User {
 
     private boolean enabled = true;
 
-    /** True for customers created by the admin with a temporary password. */
+    /** Cleared when the user changes their password. */
     private boolean mustChangePassword = false;
 
     public User() {}

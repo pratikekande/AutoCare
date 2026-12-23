@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import '../core/constants/api_constants.dart';
 import '../models/auth_user.dart';
 import '../models/dashboard_data.dart';
+import '../models/page_result.dart';
 import '../models/service_record.dart';
 import '../models/vehicle.dart';
 import '../models/vehicle_detail.dart';
@@ -79,6 +80,46 @@ class ApiService {
           .map((e) => fromJson(e as Map<String, dynamic>))
           .toList();
 
+  PageResult<T> _page<T>(Response res, T Function(Map<String, dynamic>) fromJson) {
+    final data = res.data as Map<String, dynamic>;
+    return PageResult<T>(
+      content: (data['content'] as List)
+          .map((e) => fromJson(e as Map<String, dynamic>))
+          .toList(),
+      page: data['page'] as int,
+      totalPages: data['totalPages'] as int,
+      totalElements: data['totalElements'] as int,
+    );
+  }
+
+  Future<PageResult<Vehicle>> getVehiclePage({
+    String query = '',
+    int page = 0,
+    String sortBy = 'id',
+    bool ascending = false,
+  }) =>
+      _guard(() async => _page(
+          await _dio.get('/vehicles/page', queryParameters: {
+            'q': query,
+            'page': page,
+            'sortBy': sortBy,
+            'direction': ascending ? 'asc' : 'desc',
+          }),
+          Vehicle.fromJson));
+
+  Future<PageResult<ServiceRecord>> getServicePage({
+    int page = 0,
+    String sortBy = 'serviceDate',
+    bool ascending = false,
+  }) =>
+      _guard(() async => _page(
+          await _dio.get('/services/page', queryParameters: {
+            'page': page,
+            'sortBy': sortBy,
+            'direction': ascending ? 'asc' : 'desc',
+          }),
+          ServiceRecord.fromJson));
+
   // ---------- Auth ----------
   Future<LoginResult> login(String username, String password) =>
       _guard(() async => LoginResult.fromJson((await _dio.post('/auth/login',
@@ -110,10 +151,6 @@ class ApiService {
           await _dio.get('/vehicles/search/owner',
               queryParameters: {'ownerName': name}),
           Vehicle.fromJson));
-
-  Future<List<Vehicle>> searchVehicles(String query) => _guard(() async => _list(
-    await _dio.get('/vehicles/search', queryParameters: {'q': query}),
-    Vehicle.fromJson));
 
   Future<List<Vehicle>> searchByVehicleNumber(String number) =>
       _guard(() async => _list(
@@ -150,4 +187,14 @@ class ApiService {
   // ---------- Dashboard ----------
   Future<DashboardData> getDashboard() => _guard(() async =>
       DashboardData.fromJson((await _dio.get('/services/dashboard')).data));
+
+
+  // Password Reset
+  Future<void> changePassword(String currentPassword, String newPassword) =>
+    _guard(() async {
+      await _dio.post('/auth/change-password', data: {
+        'currentPassword': currentPassword,
+        'newPassword': newPassword,
+      });
+    });
 }

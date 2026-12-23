@@ -5,6 +5,8 @@ import '../blocs/auth/auth_cubit.dart';
 import '../models/auth_user.dart';
 import '../core/theme/app_colors.dart';
 
+import 'change_password_dialog.dart';
+
 class _NavItem {
   const _NavItem(this.label, this.path);
   final String label;
@@ -77,6 +79,15 @@ class AppShell extends StatelessWidget {
                         },
                       ),
                     const Divider(height: 1),
+                    ListTile(
+                      leading: const Icon(Icons.lock_outline),
+                      title: const Text('Change password'),
+                      onTap: () {
+                        final navigator = Navigator.of(context);
+                        navigator.pop();
+                        showChangePasswordDialog(navigator.context);
+                      },
+                    ),
                     ListTile(
                       leading: const Icon(Icons.logout),
                       title: const Text('Logout'),
@@ -190,6 +201,7 @@ class _UserMenu extends StatelessWidget {
       color: Colors.white,
       surfaceTintColor: Colors.transparent,
       onSelected: (value) {
+        if (value == 'password') showChangePasswordDialog(context);
         if (value == 'logout') context.read<AuthCubit>().logout();
       },
       itemBuilder: (context) => [
@@ -213,6 +225,16 @@ class _UserMenu extends StatelessWidget {
           ),
         ),
         const PopupMenuDivider(),
+        const PopupMenuItem<String>(
+          value: 'password',
+          child: Row(
+            children: [
+              Icon(Icons.lock_outline, size: 18),
+              SizedBox(width: 10),
+              Text('Change password'),
+            ],
+          ),
+        ),
         const PopupMenuItem<String>(
           value: 'logout',
           child: Row(

@@ -2,6 +2,7 @@ package org.example.vehicleservicetracker.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
 
@@ -15,6 +16,7 @@ public class VehicleDTO {
     @Pattern(regexp = "^$|^[6-9]\\d{9}$", message = "Phone number must be a valid 10-digit mobile number")
     private String ownerPhone;
 
+
     @NotBlank(message = "Vehicle number is required")
     private String vehicleNumber;
 
@@ -23,7 +25,6 @@ public class VehicleDTO {
     private String fuelType;
     private Integer purchaseYear;
 
-    // Read-only fields, calculated by the server
     private LocalDate lastServiceDate;
     private LocalDate nextServiceDate;
     private Long daysUntilDue;

@@ -45,4 +45,6 @@ public interface ServiceRecordRepository extends JpaRepository<ServiceRecord, Lo
     @Query("SELECT s.serviceType, COUNT(s) FROM ServiceRecord s " +
             "GROUP BY s.serviceType ORDER BY COUNT(s) DESC")
     List<Object[]> countByServiceType();
+
+
 }

@@ -13,15 +13,12 @@ public class Vehicle {
     private Long id;
 
     private String ownerName;
+    private String ownerPhone;
     private String vehicleNumber;
     private String brand;
     private String model;
     private String fuelType;
     private Integer purchaseYear;
-    private String ownerPhone;
-
-    public String getOwnerPhone() { return ownerPhone; }
-    public void setOwnerPhone(String ownerPhone) { this.ownerPhone = ownerPhone; }
 
     @OneToMany(mappedBy = "vehicle", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ServiceRecord> serviceRecords;
@@ -33,6 +30,9 @@ public class Vehicle {
 
     public String getOwnerName() { return ownerName; }
     public void setOwnerName(String ownerName) { this.ownerName = ownerName; }
+
+    public String getOwnerPhone() { return ownerPhone; }
+    public void setOwnerPhone(String ownerPhone) { this.ownerPhone = ownerPhone; }
 
     public String getVehicleNumber() { return vehicleNumber; }
     public void setVehicleNumber(String vehicleNumber) { this.vehicleNumber = vehicleNumber; }

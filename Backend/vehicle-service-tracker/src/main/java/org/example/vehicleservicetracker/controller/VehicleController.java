@@ -1,6 +1,7 @@
 package org.example.vehicleservicetracker.controller;
 
 import jakarta.validation.Valid;
+import org.example.vehicleservicetracker.dto.PageResponse;
 import org.example.vehicleservicetracker.dto.VehicleDTO;
 import org.example.vehicleservicetracker.dto.VehicleDetailDTO;
 import org.example.vehicleservicetracker.service.ServiceRecordService;
@@ -13,7 +14,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/vehicles")
-@CrossOrigin(origins = "*")
 public class VehicleController {
 
     @Autowired
@@ -71,5 +71,15 @@ public class VehicleController {
     @GetMapping("/search")
     public ResponseEntity<List<VehicleDTO>> search(@RequestParam String q) {
         return ResponseEntity.ok(vehicleService.search(q));
+    }
+
+    @GetMapping("/page")
+    public PageResponse<VehicleDTO> getPage(
+            @RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction) {
+        return vehicleService.getPage(q, page, size, sortBy, direction);
     }
 }

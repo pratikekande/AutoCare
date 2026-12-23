@@ -1,7 +1,7 @@
 class AuthUser {
   final String username;
   final String name;
-  final String role; // 'ADMIN' | 'CUSTOMER'
+  final String role; // always 'ADMIN'
   final bool mustChangePassword;
 
   const AuthUser({

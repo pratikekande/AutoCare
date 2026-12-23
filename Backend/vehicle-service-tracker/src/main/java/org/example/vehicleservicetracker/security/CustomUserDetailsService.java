@@ -24,7 +24,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getUsername())
                 .password(user.getPasswordHash())
-                .roles(user.getRole().name())   // becomes ROLE_ADMIN / ROLE_CUSTOMER
+                .roles(user.getRole().name())   // becomes ROLE_ADMIN
                 .disabled(!user.isEnabled())
                 .build();
     }

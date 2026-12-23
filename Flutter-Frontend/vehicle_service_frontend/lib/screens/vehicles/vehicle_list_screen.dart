@@ -10,6 +10,7 @@ import '../../widgets/app_data_table.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/page_body.dart';
 import '../../widgets/page_header.dart';
+import '../../widgets/pagination_bar.dart';
 import '../../widgets/status_chip.dart';
 import '../../widgets/status_views.dart';
 import '../../widgets/vehicle_link.dart';
@@ -68,7 +69,27 @@ class VehicleListScreen extends StatelessWidget {
                     onRetry: () => bloc.add(VehicleSearchChanged(state.query)),
                   );
                 case LoadStatus.success:
-                  return AppDataTable(
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      PaginationBar(
+                        page: state.page,
+                        totalPages: state.totalPages,
+                        totalElements: state.totalElements,
+                        sortBy: state.sortBy,
+                        ascending: state.ascending,
+                        sortOptions: const {
+                          'id': 'Date added',
+                          'ownerName': 'Owner',
+                          'vehicleNumber': 'Vehicle number',
+                          'brand': 'Brand',
+                          'purchaseYear': 'Purchase year',
+                        },
+                        onChanged: (page, sortBy, ascending) => bloc.add(
+                            VehicleViewChanged(page, sortBy, ascending)),
+                      ),
+                      const SizedBox(height: 12),
+                      AppDataTable(
                     emptyMessage: 'No vehicles found.',
                     columns: const [
                       'Vehicle Number',
@@ -99,6 +120,8 @@ class VehicleListScreen extends StatelessWidget {
                             onDelete: () => _confirmDelete(context, v.id!),
                           ),
                         ],
+                    ],
+                  ),
                     ],
                   );
               }

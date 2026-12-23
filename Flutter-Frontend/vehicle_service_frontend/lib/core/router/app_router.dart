@@ -74,6 +74,7 @@ GoRouter createRouter(AuthCubit auth) => GoRouter(
       builder: (context, state, child) =>
           AppShell(location: state.uri.path, child: child),
       routes: [
+
         GoRoute(
           path: '/',
           pageBuilder: (context, state) => _page(

@@ -51,7 +51,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login").permitAll()
                         .requestMatchers("/api/auth/**").authenticated()
                         // Admin phase: everything else under /api is admin only.
-                        // Customer endpoints will be opened up later.
+                        // Everything else under /api is admin only.
                         .requestMatchers("/api/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthFilter(jwtService, userDetailsService),

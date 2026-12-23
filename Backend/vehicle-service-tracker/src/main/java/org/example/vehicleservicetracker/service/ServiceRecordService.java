@@ -6,7 +6,10 @@ import org.example.vehicleservicetracker.entity.Vehicle;
 import org.example.vehicleservicetracker.exception.ResourceNotFoundException;
 import org.example.vehicleservicetracker.repository.ServiceRecordRepository;
 import org.example.vehicleservicetracker.repository.VehicleRepository;
+import org.example.vehicleservicetracker.util.PageRequests;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -200,5 +203,13 @@ public class ServiceRecordService {
         dto.setNextServiceDate(record.getNextServiceDate());
         dto.setRemarks(record.getRemarks());
         return dto;
+    }
+
+    public PageResponse<ServiceRecordDTO> getPage(int page, int size, String sortBy, String direction) {
+        PageRequest request = PageRequests.of(page, size, sortBy, direction,
+                Set.of("id", "serviceDate", "nextServiceDate", "cost", "odometerReading"));
+        Page<ServiceRecord> result = serviceRecordRepository.findAll(request);
+        return new PageResponse<>(result.getContent().stream().map(this::mapToDTO).toList(),
+                result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());
     }
 }
