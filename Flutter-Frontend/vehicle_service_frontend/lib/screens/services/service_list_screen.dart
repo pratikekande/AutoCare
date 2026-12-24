@@ -11,6 +11,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/page_body.dart';
 import '../../widgets/page_header.dart';
 import '../../widgets/pagination_bar.dart';
+import '../../widgets/send_invoice_button.dart';
 import '../../widgets/status_views.dart';
 
 class ServiceListScreen extends StatelessWidget {
@@ -96,9 +97,17 @@ class ServiceListScreen extends StatelessWidget {
                           Text(formatCurrency(s.cost)),
                           Text('${s.odometerReading} km'),
                           Text(s.nextServiceDate ?? '-'),
-                          ActionButtons(
-                            onEdit: () => context.go('/services/edit/${s.id}'),
-                            onDelete: () => _confirmDelete(context, s.id!),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SendInvoiceButton(
+                                  key: ValueKey(s.id), serviceId: s.id!),
+                              ActionButtons(
+                                onEdit: () =>
+                                    context.go('/services/edit/${s.id}'),
+                                onDelete: () => _confirmDelete(context, s.id!),
+                              ),
+                            ],
                           ),
                         ],
                     ],

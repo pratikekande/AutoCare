@@ -11,6 +11,7 @@ import '../core/utils/formatters.dart';
 import '../models/dashboard_data.dart';
 import '../widgets/app_data_table.dart';
 import '../widgets/page_body.dart';
+import '../widgets/send_invoice_button.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/status_chip.dart';
 import '../widgets/status_views.dart';
@@ -146,6 +147,7 @@ class _DashboardContent extends StatelessWidget {
             'Type',
             'Service Center',
             'Cost',
+            'Invoice',
           ],
           rows: [
             for (final s in data.recentServices)
@@ -155,6 +157,7 @@ class _DashboardContent extends StatelessWidget {
                 Text(s.serviceType),
                 Text(s.serviceCenter),
                 Text(formatCurrency(s.cost)),
+                SendInvoiceButton(key: ValueKey(s.id), serviceId: s.id!),
               ],
           ],
         ),

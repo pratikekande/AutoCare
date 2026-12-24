@@ -189,6 +189,13 @@ class ApiService {
       DashboardData.fromJson((await _dio.get('/services/dashboard')).data));
 
 
+  // Invoice email
+  Future<String> sendInvoice(int serviceId) => _guard(() async {
+        final res = await _dio.post('/services/$serviceId/invoice/email',
+            options: Options(receiveTimeout: const Duration(seconds: 60)));
+        return res.data.toString();
+      });
+
   // Password Reset
   Future<void> changePassword(String currentPassword, String newPassword) =>
     _guard(() async {

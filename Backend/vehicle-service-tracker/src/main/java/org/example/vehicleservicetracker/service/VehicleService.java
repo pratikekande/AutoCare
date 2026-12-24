@@ -107,6 +107,7 @@ public class VehicleService {
     private void apply(Vehicle vehicle, VehicleDTO dto, String number) {
         vehicle.setOwnerName(dto.getOwnerName().trim());
         vehicle.setOwnerPhone(clean(dto.getOwnerPhone()));
+        vehicle.setOwnerEmail(clean(dto.getOwnerEmail()));
         vehicle.setVehicleNumber(number);
         vehicle.setBrand(dto.getBrand());
         vehicle.setModel(dto.getModel());
@@ -133,6 +134,7 @@ public class VehicleService {
         dto.setId(vehicle.getId());
         dto.setOwnerName(vehicle.getOwnerName());
         dto.setOwnerPhone(vehicle.getOwnerPhone());
+        dto.setOwnerEmail(vehicle.getOwnerEmail());
         dto.setVehicleNumber(vehicle.getVehicleNumber());
         dto.setBrand(vehicle.getBrand());
         dto.setModel(vehicle.getModel());

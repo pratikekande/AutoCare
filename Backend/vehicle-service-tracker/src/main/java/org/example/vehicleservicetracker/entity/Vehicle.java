@@ -14,6 +14,7 @@ public class Vehicle {
 
     private String ownerName;
     private String ownerPhone;
+    private String ownerEmail;
     private String vehicleNumber;
     private String brand;
     private String model;
@@ -33,6 +34,9 @@ public class Vehicle {
 
     public String getOwnerPhone() { return ownerPhone; }
     public void setOwnerPhone(String ownerPhone) { this.ownerPhone = ownerPhone; }
+
+    public String getOwnerEmail() { return ownerEmail; }
+    public void setOwnerEmail(String ownerEmail) { this.ownerEmail = ownerEmail; }
 
     public String getVehicleNumber() { return vehicleNumber; }
     public void setVehicleNumber(String vehicleNumber) { this.vehicleNumber = vehicleNumber; }

@@ -83,6 +83,7 @@ class _VehicleFormState extends State<_VehicleForm> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _owner;
   late final TextEditingController _phone;
+  late final TextEditingController _email;
   late final TextEditingController _number;
   late final TextEditingController _brand;
   late final TextEditingController _model;
@@ -95,6 +96,7 @@ class _VehicleFormState extends State<_VehicleForm> {
     final v = widget.initial;
     _owner = TextEditingController(text: v?.ownerName ?? '');
     _phone = TextEditingController(text: v?.ownerPhone ?? '');
+    _email = TextEditingController(text: v?.ownerEmail ?? '');
     _number = TextEditingController(text: v?.vehicleNumber ?? '');
     _brand = TextEditingController(text: v?.brand ?? '');
     _model = TextEditingController(text: v?.model ?? '');
@@ -106,6 +108,7 @@ class _VehicleFormState extends State<_VehicleForm> {
   void dispose() {
     _owner.dispose();
     _phone.dispose();
+    _email.dispose();
     _number.dispose();
     _brand.dispose();
     _model.dispose();
@@ -128,6 +131,7 @@ class _VehicleFormState extends State<_VehicleForm> {
           Vehicle(
             ownerName: _owner.text.trim(),
             ownerPhone: _phone.text.trim(),
+            ownerEmail: _email.text.trim(),
             vehicleNumber: _number.text.trim(),
             brand: _brand.text.trim(),
             model: _model.text.trim(),
@@ -161,6 +165,13 @@ class _VehicleFormState extends State<_VehicleForm> {
                   LengthLimitingTextInputFormatter(10),
                 ],
                 validator: _validatePhone,
+              ),
+              AppTextField(
+                label: 'Email (optional)',
+                controller: _email,
+                hint: 'customer@example.com',
+                required: false,
+                keyboardType: TextInputType.emailAddress,
               ),
               AppTextField(
                 label: 'Vehicle Number',

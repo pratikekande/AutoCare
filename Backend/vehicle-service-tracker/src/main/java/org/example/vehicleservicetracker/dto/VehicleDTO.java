@@ -1,5 +1,6 @@
 package org.example.vehicleservicetracker.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.NotNull;
@@ -16,6 +17,9 @@ public class VehicleDTO {
     @Pattern(regexp = "^$|^[6-9]\\d{9}$", message = "Phone number must be a valid 10-digit mobile number")
     private String ownerPhone;
 
+
+    @Email(message = "Enter a valid email address")
+    private String ownerEmail;
 
     @NotBlank(message = "Vehicle number is required")
     private String vehicleNumber;
@@ -40,6 +44,9 @@ public class VehicleDTO {
 
     public String getOwnerPhone() { return ownerPhone; }
     public void setOwnerPhone(String ownerPhone) { this.ownerPhone = ownerPhone; }
+
+    public String getOwnerEmail() { return ownerEmail; }
+    public void setOwnerEmail(String ownerEmail) { this.ownerEmail = ownerEmail; }
 
     public String getVehicleNumber() { return vehicleNumber; }
     public void setVehicleNumber(String vehicleNumber) { this.vehicleNumber = vehicleNumber; }
