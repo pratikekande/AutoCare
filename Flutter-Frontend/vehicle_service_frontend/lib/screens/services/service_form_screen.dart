@@ -86,7 +86,6 @@ class _ServiceFormState extends State<_ServiceForm> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _serviceDate;
   late final TextEditingController _serviceType;
-  late final TextEditingController _serviceCenter;
   late final TextEditingController _cost;
   late final TextEditingController _odometer;
   late final TextEditingController _nextServiceDate;
@@ -99,7 +98,6 @@ class _ServiceFormState extends State<_ServiceForm> {
     final r = widget.initial;
     _serviceDate = TextEditingController(text: r?.serviceDate ?? '');
     _serviceType = TextEditingController(text: r?.serviceType ?? '');
-    _serviceCenter = TextEditingController(text: r?.serviceCenter ?? '');
     _cost = TextEditingController(
       text: r == null
           ? ''
@@ -119,7 +117,6 @@ class _ServiceFormState extends State<_ServiceForm> {
   void dispose() {
     _serviceDate.dispose();
     _serviceType.dispose();
-    _serviceCenter.dispose();
     _cost.dispose();
     _odometer.dispose();
     _nextServiceDate.dispose();
@@ -158,7 +155,7 @@ class _ServiceFormState extends State<_ServiceForm> {
             vehicleId: _vehicleId!,
             serviceDate: _serviceDate.text.trim(),
             serviceType: _serviceType.text.trim(),
-            serviceCenter: _serviceCenter.text.trim(),
+            serviceCenter: '', // filled by the backend
             cost: double.parse(_cost.text.trim()),
             odometerReading: int.parse(_odometer.text.trim()),
             nextServiceDate: next.isEmpty ? null : next,
@@ -203,11 +200,6 @@ class _ServiceFormState extends State<_ServiceForm> {
                 label: 'Service Type',
                 controller: _serviceType,
                 hint: editing ? null : 'e.g. Oil Change',
-              ),
-              AppTextField(
-                label: 'Service Center',
-                controller: _serviceCenter,
-                hint: editing ? null : 'e.g. Honda Service Center',
               ),
               AppTextField(
                 label: 'Cost (₹)',

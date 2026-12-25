@@ -14,6 +14,15 @@ class AuthCubit extends Cubit<AuthState> {
 
   /// Called once on app start: re-use a saved token if it is still valid.
   Future<void> restoreSession() async {
+    try {
+      if (await _api.isSetupRequired()) {
+        await _storage.clear();
+        emit(const AuthState(status: AuthStatus.needsSetup));
+        return;
+      }
+    } catch (_) {
+      // Server not reachable: carry on, the login screen will show the error.
+    }
     final token = await _storage.readToken();
     if (token == null) {
       emit(const AuthState(status: AuthStatus.unauthenticated));
@@ -27,6 +36,17 @@ class AuthCubit extends Cubit<AuthState> {
       _api.setToken(null);
       await _storage.clear();
       emit(const AuthState(status: AuthStatus.unauthenticated));
+    }
+  }
+
+  Future<void> completeSetup(
+      String shopName, String username, String password) async {
+    emit(state.copyWith(loading: true));
+    try {
+      await _api.completeSetup(shopName, username, password);
+      emit(const AuthState(status: AuthStatus.unauthenticated));
+    } catch (e) {
+      emit(AuthState(status: AuthStatus.needsSetup, error: errorText(e)));
     }
   }
 

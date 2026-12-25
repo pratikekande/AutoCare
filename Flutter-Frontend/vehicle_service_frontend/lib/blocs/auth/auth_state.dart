@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import '../../models/auth_user.dart';
 
-enum AuthStatus { unknown, authenticated, unauthenticated }
+enum AuthStatus { unknown, needsSetup, authenticated, unauthenticated }
 
 class AuthState extends Equatable {
   const AuthState({
@@ -14,7 +14,7 @@ class AuthState extends Equatable {
   final AuthStatus status;
   final AuthUser? user;
 
-  /// True while a login request is in flight.
+  /// True while a login or setup request is in flight.
   final bool loading;
   final String? error;
 

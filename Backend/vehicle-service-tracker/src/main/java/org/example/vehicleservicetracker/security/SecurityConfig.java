@@ -48,9 +48,8 @@ public class SecurityConfig {
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/setup/**").permitAll()
                         .requestMatchers("/api/auth/**").authenticated()
-                        // Admin phase: everything else under /api is admin only.
                         // Everything else under /api is admin only.
                         .requestMatchers("/api/**").hasRole("ADMIN")
                         .anyRequest().authenticated())

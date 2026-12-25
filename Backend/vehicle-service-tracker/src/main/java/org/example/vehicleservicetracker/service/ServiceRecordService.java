@@ -21,6 +21,9 @@ import java.util.stream.Collectors;
 public class ServiceRecordService {
 
     @Autowired
+    private SettingsService settingsService;
+
+    @Autowired
     private ServiceRecordRepository serviceRecordRepository;
 
     @Autowired
@@ -79,7 +82,7 @@ public class ServiceRecordService {
 
         record.setServiceDate(dto.getServiceDate());
         record.setServiceType(dto.getServiceType());
-        record.setServiceCenter(dto.getServiceCenter());
+        record.setServiceCenter(settingsService.getShopName());
         record.setCost(dto.getCost());
         record.setOdometerReading(dto.getOdometerReading());
         record.setNextServiceDate(dto.getNextServiceDate());
@@ -182,7 +185,7 @@ public class ServiceRecordService {
         record.setVehicle(vehicle);
         record.setServiceDate(dto.getServiceDate());
         record.setServiceType(dto.getServiceType());
-        record.setServiceCenter(dto.getServiceCenter());
+        record.setServiceCenter(settingsService.getShopName());
         record.setCost(dto.getCost());
         record.setOdometerReading(dto.getOdometerReading());
         record.setNextServiceDate(dto.getNextServiceDate());

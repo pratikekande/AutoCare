@@ -9,7 +9,6 @@ import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import org.example.vehicleservicetracker.entity.ServiceRecord;
 import org.example.vehicleservicetracker.entity.Vehicle;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
@@ -17,10 +16,10 @@ import java.io.ByteArrayOutputStream;
 @Service
 public class InvoiceService {
 
-    private final String shopName;
+    private final SettingsService settingsService;
 
-    public InvoiceService(@Value("${app.shop.name:Service Center}") String shopName) {
-        this.shopName = shopName;
+    public InvoiceService(SettingsService settingsService) {
+        this.settingsService = settingsService;
     }
 
     public byte[] generate(ServiceRecord record) {
@@ -32,7 +31,7 @@ public class InvoiceService {
         document.open();
 
         Font title = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18);
-        document.add(new Paragraph(shopName, title));
+        document.add(new Paragraph(settingsService.getShopName(), title));
         document.add(new Paragraph("Service Invoice  INV-" + String.format("%05d", record.getId())));
         document.add(new Paragraph(" "));
 
@@ -44,7 +43,6 @@ public class InvoiceService {
         row(table, "Vehicle", text(vehicle.getBrand()) + " " + text(vehicle.getModel()));
         row(table, "Service date", record.getServiceDate());
         row(table, "Service type", record.getServiceType());
-        row(table, "Service center", record.getServiceCenter());
         row(table, "Odometer (km)", record.getOdometerReading());
         row(table, "Remarks", record.getRemarks());
         row(table, "Next service due", record.getNextServiceDate());

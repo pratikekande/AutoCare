@@ -12,6 +12,7 @@ import '../../blocs/vehicle_form/vehicle_form_cubit.dart';
 import '../../blocs/vehicle_list/vehicle_list_bloc.dart';
 import '../../blocs/vehicle_list/vehicle_list_event.dart';
 import '../../screens/auth/login_screen.dart';
+import '../../screens/auth/setup_screen.dart';
 import '../../screens/auth/splash_screen.dart';
 import '../../screens/dashboard_screen.dart';
 import '../../screens/services/service_form_screen.dart';
@@ -51,14 +52,17 @@ GoRouter createRouter(AuthCubit auth) => GoRouter(
     final location = state.matchedLocation;
     final atLogin = location == '/login';
     final atSplash = location == '/splash';
+    final atSetup = location == '/setup';
 
     switch (auth.state.status) {
       case AuthStatus.unknown:
         return atSplash ? null : '/splash';
+      case AuthStatus.needsSetup:
+        return atSetup ? null : '/setup';
       case AuthStatus.unauthenticated:
         return atLogin ? null : '/login';
       case AuthStatus.authenticated:
-        return (atLogin || atSplash) ? '/' : null;
+        return (atLogin || atSplash || atSetup) ? '/' : null;
     }
   },
   routes: [
@@ -69,6 +73,10 @@ GoRouter createRouter(AuthCubit auth) => GoRouter(
     GoRoute(
       path: '/login',
       pageBuilder: (context, state) => _page(state, const LoginScreen()),
+    ),
+    GoRoute(
+      path: '/setup',
+      pageBuilder: (context, state) => _page(state, const SetupScreen()),
     ),
     ShellRoute(
       builder: (context, state, child) =>

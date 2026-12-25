@@ -24,18 +24,18 @@ public class InvoiceEmailService {
     private final InvoiceService invoiceService;
     private final JavaMailSender mailSender;
     private final String from;
-    private final String shopName;
+    private final SettingsService settingsService;
 
     public InvoiceEmailService(ServiceRecordRepository repository,
                                InvoiceService invoiceService,
                                JavaMailSender mailSender,
                                @Value("${spring.mail.username:}") String from,
-                               @Value("${app.shop.name:Service Center}") String shopName) {
+                               SettingsService settingsService) {
         this.repository = repository;
         this.invoiceService = invoiceService;
         this.mailSender = mailSender;
         this.from = from;
-        this.shopName = shopName;
+        this.settingsService = settingsService;
     }
 
     public String send(Long serviceId) {
@@ -58,7 +58,7 @@ public class InvoiceEmailService {
             helper.setTo(to);
             helper.setSubject("Service invoice - " + vehicle.getVehicleNumber());
             helper.setText("Dear " + vehicle.getOwnerName()
-                    + ",\n\nYour service invoice is attached.\n\nThank you,\n" + shopName);
+                    + ",\n\nYour service invoice is attached.\n\nThank you,\n" + settingsService.getShopName());
             helper.addAttachment("invoice-" + serviceId + ".pdf",
                     new ByteArrayResource(invoiceService.generate(record)));
             mailSender.send(message);

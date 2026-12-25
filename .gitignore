@@ -1,0 +1,18 @@
+# IDE files (IntelliJ can store your Gmail app password here)
+.idea/
+*.iml
+.vscode/
+
+# Backend build
+target/
+
+# Flutter build
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Secrets, logs, backups
+.env
+*.log
+*.zip

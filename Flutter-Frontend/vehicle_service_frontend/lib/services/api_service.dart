@@ -120,6 +120,20 @@ class ApiService {
           }),
           ServiceRecord.fromJson));
 
+  // ---------- First-time setup ----------
+  Future<bool> isSetupRequired() => _guard(() async =>
+      (await _dio.get('/setup/status')).data['setupRequired'] as bool);
+
+  Future<void> completeSetup(
+          String shopName, String username, String password) =>
+      _guard(() async {
+        await _dio.post('/setup', data: {
+          'shopName': shopName,
+          'username': username,
+          'password': password,
+        });
+      });
+
   // ---------- Auth ----------
   Future<LoginResult> login(String username, String password) =>
       _guard(() async => LoginResult.fromJson((await _dio.post('/auth/login',
