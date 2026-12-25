@@ -5,6 +5,19 @@ Manage vehicles and service records, see which vehicles are due for service, and
 
 ---
 
+## ✨ Features
+
+- **First-time setup:** the admin enters the service center name, username and password. There is no default account.
+- **Secure login:** JWT authentication.
+- **Dashboard:** totals, vehicles needing attention, revenue for the last 6 months, services by type and recent services.
+- **Vehicles:** add, edit and delete; search by owner, phone or vehicle number; sorting and pagination; detail page with service history. Duplicate vehicle numbers are rejected.
+- **Service records:** add, edit and delete, with date validation, sorting and pagination.
+- **Service status:** Overdue, Due soon (within 30 days) or On track.
+- **Email invoices:** generate a PDF bill and send it to the customer.
+
+---
+
+
 ## 🖼️ Screenshots
 
 ### Login
@@ -35,17 +48,6 @@ Manage vehicles and service records, see which vehicles are due for service, and
 
 ---
 
-## ✨ Features
-
-- **First-time setup:** the admin enters the service center name, username and password. There is no default account.
-- **Secure login:** JWT authentication.
-- **Dashboard:** totals, vehicles needing attention, revenue for the last 6 months, services by type and recent services.
-- **Vehicles:** add, edit and delete; search by owner, phone or vehicle number; sorting and pagination; detail page with service history. Duplicate vehicle numbers are rejected.
-- **Service records:** add, edit and delete, with date validation, sorting and pagination.
-- **Service status:** Overdue, Due soon (within 30 days) or On track.
-- **Email invoices:** generate a PDF bill and send it to the customer.
-
----
 
 ## 🛠️ Tech Stack
 
