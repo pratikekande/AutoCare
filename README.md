@@ -54,7 +54,7 @@ Manage vehicles and service records, see which vehicles are due for service, and
 | Layer | Technology |
 |---|---|
 | Backend | Java 17, Spring Boot 4.1, Spring Security |
-| Authentication | JWT (JJWT), BCrypt |
+| Authentication | JWT|
 | Database | MySQL 8, Spring Data JPA, Hibernate |
 | PDF and email | OpenPDF, Spring Mail (Gmail SMTP) |
 | Frontend | Flutter Web, flutter_bloc, go_router, Dio |
